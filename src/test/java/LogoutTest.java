@@ -1,3 +1,4 @@
+import io.qameta.allure.Description;
 import io.qameta.allure.junit4.DisplayName;
 import org.junit.After;
 import org.junit.Before;
@@ -5,15 +6,17 @@ import org.junit.Rule;
 import org.junit.Test;
 import user.User;
 import user.UserAPI;
+import user.UserGenerator;
 
 import static org.junit.Assert.assertTrue;
 
 public class LogoutTest {
+
     @Rule
-    public final BrowserRule browserRule = new BrowserRule();
+    public BrowserRule browserRule = new BrowserRule();
 
     UserAPI userAPI = new UserAPI();
-    User user = new User("MisaKisa@yandex.ru","МисаКиса","123456789");
+    User user = UserGenerator.getRandomUser();
 
     @Before
     public void createUser(){
@@ -22,6 +25,7 @@ public class LogoutTest {
 
     @Test
     @DisplayName("Выход по кнопке <Выйти> в личном кабинете")
+    @Description("Проверка выхода пользователя из системы через кнопку 'Выйти' в личном кабинете")
     public void logoutTest() {
         MainPage mainPage = new MainPage(browserRule.getWebDriver());
         LoginPage loginPage = new LoginPage(browserRule.getWebDriver());
@@ -37,6 +41,10 @@ public class LogoutTest {
 
     @After
     public void deleteUser() {
-        userAPI.deleteUserRequest(user);
+        try {
+            userAPI.deleteUserRequest(user);
+        } catch (Exception e) {
+            System.out.println("Ошибка при удалении пользователя: " + e.getMessage());
+        }
     }
 }

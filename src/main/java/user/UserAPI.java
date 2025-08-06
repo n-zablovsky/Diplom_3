@@ -7,21 +7,17 @@ import io.restassured.response.Response;
 import static io.restassured.RestAssured.given;
 
 public class UserAPI {
+    private static final String URL = "https://stellarburgers.nomoreparties.site";
+    private static final String CREATE_USER_PATH = "/api/auth/register";
+    private static final String LOGIN_USER_PATH = "/api/auth/login";
+    private static final String DELETE_USER_PATH = "/api/auth/user";
 
-    private final static String CREATE_USER_PATH = "/api/auth/register";
-    private final static String LOGIN_USER_PATH = "/api/auth/login";
-    private final static String DELETE_USER_PATH = "/api/auth/user";
-
-
-    private final static String URL = "https://stellarburgers.nomoreparties.site";
-
-    protected void setUrl() {
+    public UserAPI() {
         RestAssured.baseURI = URL;
     }
 
     @Step("Send POST request to /api/auth/register")
     public Response createUserRequest(User user) {
-        setUrl();
         return given()
                 .header("Content-type", "application/json")
                 .body(user)
@@ -31,7 +27,6 @@ public class UserAPI {
 
     @Step("Send POST request to /api/auth/login")
     public Response loginUserRequest(User user) {
-        setUrl();
         return given()
                 .header("Content-type", "application/json")
                 .body(user)
@@ -39,19 +34,15 @@ public class UserAPI {
                 .post(LOGIN_USER_PATH);
     }
 
-    @Step("Send DELETE request to /api/auth/register")
+    @Step("Send DELETE request to /api/auth/user")
     public void deleteUserRequest(User user) {
-        setUrl();
         String accessToken = loginUserRequest(user).then().extract().path("accessToken");
         if (accessToken != null) {
             given()
                     .header("Authorization", accessToken)
                     .delete(DELETE_USER_PATH);
-            return;
+        } else {
+            given().delete(DELETE_USER_PATH);
         }
-        given()
-                .delete(DELETE_USER_PATH);
     }
-
 }
-

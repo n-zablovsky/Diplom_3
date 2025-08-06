@@ -1,49 +1,54 @@
+import org.junit.rules.ExternalResource;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.chrome.ChromeDriver;
-import org.junit.rules.ExternalResource;
-
-import java.util.concurrent.TimeUnit;
+import org.openqa.selenium.chrome.ChromeOptions;
+import java.time.Duration;
+import java.io.File;
 
 public class BrowserRule extends ExternalResource {
-
-    private final static String URL= "https://stellarburgers.nomoreparties.site";
-
+    private final static String URL = "https://stellarburgers.nomoreparties.site";
     private WebDriver driver;
-    private String browserName;
+    private final String browserName;
 
     public BrowserRule() {
-        this.browserName = System.getProperty("browser");
+        this.browserName = System.getProperty("browser", "chrome");
     }
 
+    @Override
     protected void before() {
-        if (browserName == null) {
-            browserName = "chrome";
-        }
         switch (browserName) {
             case "chrome":
-                System.setProperty("webdriver.chrome.driver", "src/main/resources/chromedriver.exe");
-                driver = new ChromeDriver();
-                driver.manage().timeouts().implicitlyWait(5, TimeUnit.SECONDS);
-                driver.manage().window().maximize();
-                driver.get(URL);
+                initDriver("chromedriver.exe");
                 break;
             case "yandex":
-                System.setProperty("webdriver.chrome.driver", "src/main/resources/yandexdriver.exe");
-                driver = new ChromeDriver();
-                driver.manage().timeouts().implicitlyWait(5, TimeUnit.SECONDS);
-                driver.manage().window().maximize();
-                driver.get(URL);
+                initDriver("yandexdriver.exe");
                 break;
             default:
-                throw new RuntimeException("Error while setting browser");
+                throw new RuntimeException("Unsupported browser: " + browserName);
         }
+    }
+
+    private void initDriver(String driverName) {
+        File driverFile = new File("src/main/resources/" + driverName);
+        if (!driverFile.exists()) {
+            throw new RuntimeException("Driver not found: " + driverFile.getAbsolutePath());
+        }
+        System.setProperty("webdriver.chrome.driver", driverFile.getAbsolutePath());
+        ChromeOptions options = new ChromeOptions();
+        driver = new ChromeDriver(options);
+        driver.manage().timeouts().implicitlyWait(Duration.ofSeconds(5));
+        driver.manage().window().maximize();
+        driver.get(URL);
     }
 
     public WebDriver getWebDriver() {
         return driver;
     }
 
+    @Override
     protected void after() {
-        driver.quit();
+        if (driver != null) {
+            driver.quit();
+        }
     }
 }

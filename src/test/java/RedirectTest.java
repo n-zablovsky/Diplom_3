@@ -1,3 +1,5 @@
+
+import io.qameta.allure.Description;
 import io.qameta.allure.junit4.DisplayName;
 import org.junit.After;
 import org.junit.Before;
@@ -5,15 +7,17 @@ import org.junit.Rule;
 import org.junit.Test;
 import user.User;
 import user.UserAPI;
+import user.UserGenerator;
 
 import static org.junit.Assert.assertTrue;
 
 public class RedirectTest {
+
     @Rule
-    public final BrowserRule browserRule = new BrowserRule();
+    public BrowserRule browserRule = new BrowserRule();
 
     UserAPI userAPI = new UserAPI();
-    User user = new User("MisaKot@yandex.ru","МисаКот","87654321");
+    User user = UserGenerator.getRandomUser();
 
     @Before
     public void createUser(){
@@ -22,6 +26,7 @@ public class RedirectTest {
 
     @Test
     @DisplayName("Переход по клику на <Личный кабинет>")
+    @Description("Проверка перехода в личный кабинет по клику на соответствующую кнопку")
     public void redirectToUserProfileTest() {
         MainPage mainPage = new MainPage(browserRule.getWebDriver());
         LoginPage loginPage = new LoginPage(browserRule.getWebDriver());
@@ -36,6 +41,7 @@ public class RedirectTest {
 
     @Test
     @DisplayName("Переход по клику на <Конструктор>")
+    @Description("Проверка перехода в конструктор по клику на соответствующую кнопку из личного кабинета")
     public void redirectToConstructorTest() {
         MainPage mainPage = new MainPage(browserRule.getWebDriver());
         LoginPage loginPage = new LoginPage(browserRule.getWebDriver());
@@ -51,6 +57,7 @@ public class RedirectTest {
 
     @Test
     @DisplayName("Переход по клику на логотип")
+    @Description("Проверка перехода на главную страницу по клику на логотип из личного кабинета")
     public void redirectToLogoTest() {
         MainPage mainPage = new MainPage(browserRule.getWebDriver());
         LoginPage loginPage = new LoginPage(browserRule.getWebDriver());
@@ -66,6 +73,10 @@ public class RedirectTest {
 
     @After
     public void deleteUser() {
-        userAPI.deleteUserRequest(user);
+        try {
+            userAPI.deleteUserRequest(user);
+        } catch (Exception e) {
+            System.out.println("Ошибка при удалении пользователя: " + e.getMessage());
+        }
     }
 }

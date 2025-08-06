@@ -7,7 +7,7 @@ import static org.junit.Assert.assertEquals;
 public class SwitchConstructorTest {
 
     @Rule
-    public final BrowserRule browserRule = new BrowserRule();
+    public BrowserRule browserRule = new BrowserRule();
 
     @Test
     @DisplayName("Переход к разделу <Булки> в конструкторе")
